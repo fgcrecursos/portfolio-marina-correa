@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Marina Correa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="anav">
+  <div class="anav-brand">
+    <span class="anav-logo">Marina <em>Correa</em></span>
+    <span class="anav-badge">Admin</span>
+  </div>
+  <a href="index.html" class="anav-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Ver portfolio
+  </a>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="awrap">
+
+  <div class="aheader">
+    <div>
+      <h1 class="aheader-title">Proyectos</h1>
+      <p class="aheader-sub">Agregá, editá y gestioná tu portfolio desde acá</p>
+    </div>
+    <button class="btn-add" id="btnAdd">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo proyecto
+    </button>
+  </div>
+
+  <div class="astats" id="astats"></div>
+
+  <div class="atoolbar">
+    <div class="afilters" id="afilters">
+      <button class="afbtn active" data-type="all">Todos</button>
+      <button class="afbtn" data-type="video">Videos</button>
+      <button class="afbtn" data-type="photo">Fotos</button>
+    </div>
+    <div class="asearch-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="asearch" type="text" id="asearch" placeholder="Buscar proyecto…">
+    </div>
+  </div>
+
+  <div class="agrid" id="agrid"></div>
+  <p class="aempty" id="aempty" style="display:none">No hay proyectos que coincidan.</p>
+
+</main>
+
+<!-- ── MODAL AGREGAR / EDITAR ── -->
+<div class="amodal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="amodal">
+    <div class="amodal-header">
+      <h2 class="amodal-title" id="modalTitle">Nuevo proyecto</h2>
+      <button class="amodal-close" id="modalClose" aria-label="Cerrar">✕</button>
+    </div>
+    <form class="aform" id="projectForm" novalidate>
+      <input type="hidden" id="fId">
+
+      <div class="aform-row">
+        <div class="aform-group">
+          <label class="aform-label" for="fType">Tipo</label>
+          <select class="aform-select" id="fType">
+            <option value="video">Video</option>
+            <option value="photo">Foto</option>
+          </select>
+        </div>
+        <div class="aform-group">
+          <label class="aform-label" for="fCategory">Categoría</label>
+          <select class="aform-select" id="fCategory">
+            <option value="reel">Reel</option>
+            <option value="youtube">YouTube</option>
+            <option value="campana">Campaña</option>
+            <option value="educativo">Educativo</option>
+            <option value="fotografia">Fotografía</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="aform-group">
+        <label class="aform-label" for="fTitle">Título <span class="req">*</span></label>
+        <input class="aform-input" type="text" id="fTitle" placeholder="Nombre del proyecto" required autocomplete="off">
+      </div>
+
+      <div class="aform-group">
+        <label class="aform-label" for="fMeta">Descripción corta</label>
+        <input class="aform-input" type="text" id="fMeta" placeholder="ej: YouTube · Edición completa" autocomplete="off">
+      </div>
+
+      <div class="aform-row" id="grpVideoFields">
+        <div class="aform-group">
+          <label class="aform-label" for="fDuration">Duración</label>
+          <input class="aform-input" type="text" id="fDuration" placeholder="ej: 60 seg, 18 min" autocomplete="off">
+        </div>
+        <div class="aform-group">
+          <label class="aform-label" for="fLink">Link de YouTube</label>
+          <input class="aform-input" type="url" id="fLink" placeholder="https://youtube.com/…" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="aform-row">
+        <div class="aform-group" id="grpFeatured">
+          <label class="aform-check">
+            <input type="checkbox" id="fFeatured">
+            <span>Destacado (aparece en banner)</span>
+          </label>
+        </div>
+        <div class="aform-group">
+          <label class="aform-check">
+            <input type="checkbox" id="fVisible" checked>
+            <span>Visible en el portfolio</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="aform-actions">
+        <button type="button" class="abtn-ghost" id="cancelForm">Cancelar</button>
+        <button type="submit" class="abtn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Guardar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── MODAL CONFIRMAR ELIMINAR ── -->
+<div class="amodal-overlay" id="deleteModal" role="dialog" aria-modal="true">
+  <div class="amodal amodal-sm">
+    <div class="amodal-header">
+      <h2 class="amodal-title">¿Eliminar proyecto?</h2>
+      <button class="amodal-close" id="deleteModalClose" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="adelete-warning">Esta acción es permanente y no se puede deshacer.</p>
+    <div class="aform-actions">
+      <button class="abtn-ghost" id="cancelDelete">Cancelar</button>
+      <button class="abtn-danger" id="confirmDelete">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="atoast" id="atoast" role="status" aria-live="polite"></div>
+
+<script src="js/projects.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
