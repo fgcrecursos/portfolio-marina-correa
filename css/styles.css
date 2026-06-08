@@ -1400,17 +1400,14 @@ footer {
 .modal-close-btn:hover { color: var(--text); background: var(--bg4); border-color: var(--border2); }
 
 .modal-body { padding: 0 0 4px; }
-#modalVideo {
+#modalIframe {
   width: 100%;
-  max-height: 70vh;
+  aspect-ratio: 16/9;
   border-radius: 0 0 var(--radius) var(--radius);
   background: #000;
   display: block;
 }
-/* legacy – kept so nothing breaks if referenced */
-.modal-yt-btn {
-  display: none;
-}
+.modal-yt-btn { display: none; }
 .modal-yt-btn:hover {
   background: var(--violet-light);
   transform: translateY(-2px);
@@ -1603,7 +1600,7 @@ footer {
 
   .modal-box { border-radius: 14px; }
   .modal-header { padding: 16px 18px; }
-  .modal-body { padding: 28px 18px 24px; }
+  .modal-body { padding: 0 0 4px; }
 }
 
 /* ── SMALL MOBILE (≤ 360px) ─────────── */

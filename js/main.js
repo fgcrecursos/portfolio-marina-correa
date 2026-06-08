@@ -29,9 +29,9 @@ function renderFeaturedVideo(projects) {
   document.getElementById('featuredWatchBtn').style.display = 'none';
 
   const thumb = document.getElementById('featuredThumb');
-  thumb.dataset.title    = featured.title;
-  thumb.dataset.meta     = featured.meta     || '';
-  thumb.dataset.videoSrc = featured.videoSrc || '';
+  thumb.dataset.title = featured.title;
+  thumb.dataset.meta  = featured.meta  || '';
+  thumb.dataset.link  = featured.link  || '';
 }
 
 function renderVideoGallery(projects) {
@@ -41,7 +41,7 @@ function renderVideoGallery(projects) {
   gallery.innerHTML = videos.map(p => `
     <div class="video-card" data-cat="${mcEsc(p.category)}" data-id="${mcEsc(p.id)}"
          data-title="${mcEsc(p.title)}" data-meta="${mcEsc(p.meta || '')}"
-         data-video-src="${mcEsc(p.videoSrc || '')}" role="button" tabindex="0">
+         data-link="${mcEsc(p.link || '')}" role="button" tabindex="0">
       <div class="thumb">
         <span class="thumb-label">${mcEsc(MC_CAT_LABEL[p.category] || p.category)}</span>
         <div class="play-circle">
@@ -56,7 +56,7 @@ function renderVideoGallery(projects) {
 
   gallery.querySelectorAll('.video-card').forEach(card => {
     card.addEventListener('click', () =>
-      openVideoModal(card.dataset.title, card.dataset.meta, card.dataset.videoSrc));
+      openVideoModal(card.dataset.title, card.dataset.meta, card.dataset.link));
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
     });
@@ -270,28 +270,41 @@ const videoModal = document.getElementById('videoModal');
 const modalTitle = document.getElementById('modalTitle');
 const modalMeta  = document.getElementById('modalMeta');
 
-function openVideoModal(title, meta, videoSrc) {
+function getYouTubeEmbedUrl(url) {
+  if (!url) return '';
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/)([^&?/\s]{11})/);
+  if (m) return `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0`;
+  /* canal o URL sin ID de video — no se puede embeber */
+  return '';
+}
+
+function openVideoModal(title, meta, link) {
   modalTitle.textContent = title || 'Video';
   modalMeta.textContent  = meta  || '';
-  const video  = document.getElementById('modalVideo');
-  const source = document.getElementById('modalVideoSrc');
-  source.src = videoSrc || '';
-  video.load();
-  if (videoSrc) video.play().catch(() => {});
+  const embedUrl = getYouTubeEmbedUrl(link);
+  const iframe   = document.getElementById('modalIframe');
+  const fallback = document.getElementById('modalFallback');
+  if (embedUrl) {
+    iframe.src = embedUrl;
+    iframe.style.display = '';
+    fallback.style.display = 'none';
+  } else {
+    iframe.src = '';
+    iframe.style.display = 'none';
+    fallback.style.display = '';
+  }
   videoModal.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 function closeVideoModal() {
-  const video = document.getElementById('modalVideo');
-  video.pause();
-  video.currentTime = 0;
+  document.getElementById('modalIframe').src = '';
   videoModal.classList.remove('open');
   document.body.style.overflow = '';
 }
 
 const featuredThumb = document.getElementById('featuredThumb');
 featuredThumb.addEventListener('click', () =>
-  openVideoModal(featuredThumb.dataset.title, featuredThumb.dataset.meta, featuredThumb.dataset.videoSrc));
+  openVideoModal(featuredThumb.dataset.title, featuredThumb.dataset.meta, featuredThumb.dataset.link));
 featuredThumb.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); featuredThumb.click(); }
 });
