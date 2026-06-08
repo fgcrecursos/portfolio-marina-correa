@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería · Marina Correa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .galeria-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 24px 80px;
+    }
+    .galeria-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 40px;
+      transition: color var(--transition);
+    }
+    .galeria-back:hover { color: var(--violet-light); }
+    .galeria-back svg { width: 16px; height: 16px; stroke: currentColor; }
+    .galeria-title {
+      font-family: var(--display);
+      font-size: clamp(36px, 6vw, 64px);
+      letter-spacing: 0.03em;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .galeria-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 48px;
+    }
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .galeria-item {
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+    .galeria-item:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+      border-color: rgba(165,159,232,0.35);
+    }
+    .galeria-item img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .galeria-item:hover img { transform: scale(1.03); }
+    .galeria-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+    .galeria-empty svg { width: 48px; height: 48px; stroke: var(--text-dim); margin-bottom: 16px; display: block; margin-left: auto; margin-right: auto; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 88vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition);
+    }
+    .lightbox-close:hover { background: rgba(255,255,255,0.2); }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.1);
+      border: none;
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition);
+    }
+    .lightbox-nav:hover { background: rgba(165,159,232,0.3); }
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
+    .lightbox-nav svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2.5; }
+
+    @media (max-width: 600px) {
+      .galeria-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .galeria-item img { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress" style="display:none"></div>
+
+<div class="galeria-wrap">
+  <a href="index.html#fotografia" class="galeria-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Volver al portfolio
+  </a>
+  <h1 class="galeria-title" id="galeriaTitle">Galería</h1>
+  <p class="galeria-subtitle" id="galeriaSubtitle">Fotografía · Marina Correa</p>
+
+  <div class="galeria-grid" id="galeriaGrid"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lbClose">✕</button>
+  <button class="lightbox-nav lightbox-prev" id="lbPrev">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <img id="lbImg" src="" alt="">
+  <button class="lightbox-nav lightbox-next" id="lbNext">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+</div>
+
+<script>
+const GALERIAS = {
+  sociales:     { titulo: 'Sociales',               fotos: [] },
+  campana:      { titulo: 'Campaña / Fotoproducto', fotos: [] },
+  retratos:     { titulo: 'Retratos',               fotos: [] },
+  periodistica: { titulo: 'Periodística',           fotos: [] },
+  conciertos:   { titulo: 'Conciertos',             fotos: [] },
+  animales:     { titulo: 'Animales',               fotos: [] },
+};
+
+/*
+  Para agregar fotos a una categoría:
+  1. Colocá el archivo en la carpeta  fotos/[categoria]/  (ej: fotos/retratos/foto1.jpg)
+  2. Agregá el nombre del archivo en el array correspondiente arriba.
+  Ejemplo:
+    retratos: { titulo: 'Retratos', fotos: ['foto1.jpg', 'foto2.jpg', 'retrato-estudio.jpg'] },
+*/
+
+const params = new URLSearchParams(location.search);
+const cat    = params.get('cat') || 'sociales';
+const data   = GALERIAS[cat] || GALERIAS.sociales;
+
+document.title = data.titulo + ' · Marina Correa';
+document.getElementById('galeriaTitle').textContent    = data.titulo;
+document.getElementById('galeriaSubtitle').textContent = 'Fotografía · Marina Correa';
+
+const grid = document.getElementById('galeriaGrid');
+let currentIdx = 0;
+
+function renderGrid() {
+  if (!data.fotos.length) {
+    grid.innerHTML = `
+      <div class="galeria-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.2">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        Próximamente — fotos en camino
+      </div>`;
+    return;
+  }
+  grid.innerHTML = data.fotos.map((f, i) => `
+    <div class="galeria-item" data-idx="${i}">
+      <img src="fotos/${cat}/${f}" alt="${data.titulo} ${i + 1}" loading="lazy">
+    </div>`).join('');
+
+  grid.querySelectorAll('.galeria-item').forEach(item => {
+    item.addEventListener('click', () => openLightbox(parseInt(item.dataset.idx)));
+  });
+}
+
+renderGrid();
+
+/* Lightbox */
+const lightbox = document.getElementById('lightbox');
+const lbImg    = document.getElementById('lbImg');
+
+function openLightbox(idx) {
+  currentIdx = idx;
+  lbImg.src  = `fotos/${cat}/${data.fotos[idx]}`;
+  lbImg.alt  = `${data.titulo} ${idx + 1}`;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+function lbGo(dir) {
+  currentIdx = (currentIdx + dir + data.fotos.length) % data.fotos.length;
+  lbImg.src  = `fotos/${cat}/${data.fotos[currentIdx]}`;
+}
+
+document.getElementById('lbClose').addEventListener('click', closeLightbox);
+document.getElementById('lbPrev').addEventListener('click', () => lbGo(-1));
+document.getElementById('lbNext').addEventListener('click', () => lbGo(1));
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft')  lbGo(-1);
+  if (e.key === 'ArrowRight') lbGo(1);
+});
+</script>
+</body>
+</html>

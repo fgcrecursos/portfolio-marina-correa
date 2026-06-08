@@ -23,18 +23,15 @@ function renderFeaturedVideo(projects) {
   if (!featured) { wrap.style.display = 'none'; return; }
   wrap.style.display = '';
 
-  document.getElementById('featuredTitle').textContent    = featured.title;
-  document.getElementById('featuredMeta').textContent     = featured.meta     || '';
-  document.getElementById('featuredDuration').textContent = featured.duration || '';
+  document.getElementById('featuredTitle').textContent = featured.title;
+  document.getElementById('featuredMeta').textContent  = featured.meta || '';
 
-  const btn = document.getElementById('featuredWatchBtn');
-  if (featured.link) { btn.href = featured.link; btn.style.display = ''; }
-  else { btn.style.display = 'none'; }
+  document.getElementById('featuredWatchBtn').style.display = 'none';
 
   const thumb = document.getElementById('featuredThumb');
-  thumb.dataset.title = featured.title;
-  thumb.dataset.meta  = featured.meta  || '';
-  thumb.dataset.link  = featured.link  || '';
+  thumb.dataset.title    = featured.title;
+  thumb.dataset.meta     = featured.meta     || '';
+  thumb.dataset.videoSrc = featured.videoSrc || '';
 }
 
 function renderVideoGallery(projects) {
@@ -44,10 +41,9 @@ function renderVideoGallery(projects) {
   gallery.innerHTML = videos.map(p => `
     <div class="video-card" data-cat="${mcEsc(p.category)}" data-id="${mcEsc(p.id)}"
          data-title="${mcEsc(p.title)}" data-meta="${mcEsc(p.meta || '')}"
-         data-link="${mcEsc(p.link || '')}" role="button" tabindex="0">
+         data-video-src="${mcEsc(p.videoSrc || '')}" role="button" tabindex="0">
       <div class="thumb">
         <span class="thumb-label">${mcEsc(MC_CAT_LABEL[p.category] || p.category)}</span>
-        ${p.duration ? `<span class="thumb-duration">${mcEsc(p.duration)}</span>` : ''}
         <div class="play-circle">
           <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg>
         </div>
@@ -60,7 +56,7 @@ function renderVideoGallery(projects) {
 
   gallery.querySelectorAll('.video-card').forEach(card => {
     card.addEventListener('click', () =>
-      openVideoModal(card.dataset.title, card.dataset.meta, card.dataset.link));
+      openVideoModal(card.dataset.title, card.dataset.meta, card.dataset.videoSrc));
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
     });
@@ -76,22 +72,24 @@ function renderPhotoCarousel(projects) {
   carouselIdx  = 0;
 
   track.innerHTML = photos.map((p, i) => {
-    const hasImg = Boolean(p.imageData);
-    const bg = hasImg
-      ? `background-image:url('${p.imageData}');background-size:cover;background-position:center;`
-      : '';
+    const coverSrc = `fotos/${mcEsc(p.slug)}/cover.jpg`;
     return `
-    <div class="carousel-card ${i === 0 ? 'is-active' : 'is-far'}" data-id="${mcEsc(p.id)}" data-index="${i}">
-      <div class="carousel-card-inner" style="${bg}">
-        ${!hasImg ? `
-        <div class="carousel-placeholder">
+    <div class="carousel-card ${i === 0 ? 'is-active' : 'is-far'}" data-id="${mcEsc(p.id)}" data-index="${i}" data-slug="${mcEsc(p.slug || '')}">
+      <a class="carousel-card-inner" href="galeria.html?cat=${mcEsc(p.slug)}" aria-label="Ver galería ${mcEsc(p.title)}">
+        <img class="carousel-cover-img" src="${coverSrc}" alt="${mcEsc(p.title)}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="carousel-placeholder" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
           <span class="carousel-placeholder-label">${mcEsc(p.title)}</span>
-        </div>` : ''}
-      </div>
+        </div>
+        <div class="carousel-card-overlay">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <span>Ver galería</span>
+        </div>
+      </a>
       <div class="carousel-card-info">
         <div class="carousel-card-title">${mcEsc(p.title)}</div>
       </div>
@@ -108,46 +106,10 @@ function renderPhotoCarousel(projects) {
     });
   }
 
-  bindCarouselUpload();
-
   /* position after layout settles */
   requestAnimationFrame(() => requestAnimationFrame(() => goCarousel(0)));
 }
 
-function bindCarouselUpload() {
-  document.querySelectorAll('.carousel-card').forEach(card => {
-    const inner       = card.querySelector('.carousel-card-inner');
-    const placeholder = card.querySelector('.carousel-placeholder');
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.style.display = 'none';
-    card.appendChild(input);
-
-    inner.addEventListener('click', () => input.click());
-
-    input.addEventListener('change', () => {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = evt => {
-        const result = evt.target.result;
-        inner.style.backgroundImage    = `url(${result})`;
-        inner.style.backgroundSize     = 'cover';
-        inner.style.backgroundPosition = 'center';
-        if (placeholder) placeholder.style.display = 'none';
-        const id = card.dataset.id;
-        if (id) {
-          const ps  = mcLoad();
-          const idx = ps.findIndex(p => p.id === id);
-          if (idx !== -1) { ps[idx].imageData = result; mcSave(ps); }
-        }
-        showToast('Imagen cargada ✓');
-      };
-      reader.readAsDataURL(file);
-    });
-  });
-}
 
 /* ── PHOTO CAROUSEL NAVIGATION ────────── */
 function goCarousel(idx) {
@@ -308,22 +270,28 @@ const videoModal = document.getElementById('videoModal');
 const modalTitle = document.getElementById('modalTitle');
 const modalMeta  = document.getElementById('modalMeta');
 
-function openVideoModal(title, meta, link) {
+function openVideoModal(title, meta, videoSrc) {
   modalTitle.textContent = title || 'Video';
   modalMeta.textContent  = meta  || '';
-  const ytBtn = document.querySelector('.modal-yt-btn');
-  ytBtn.href  = link || 'https://www.youtube.com/@mariicorrea6498';
+  const video  = document.getElementById('modalVideo');
+  const source = document.getElementById('modalVideoSrc');
+  source.src = videoSrc || '';
+  video.load();
+  if (videoSrc) video.play().catch(() => {});
   videoModal.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 function closeVideoModal() {
+  const video = document.getElementById('modalVideo');
+  video.pause();
+  video.currentTime = 0;
   videoModal.classList.remove('open');
   document.body.style.overflow = '';
 }
 
 const featuredThumb = document.getElementById('featuredThumb');
 featuredThumb.addEventListener('click', () =>
-  openVideoModal(featuredThumb.dataset.title, featuredThumb.dataset.meta, featuredThumb.dataset.link));
+  openVideoModal(featuredThumb.dataset.title, featuredThumb.dataset.meta, featuredThumb.dataset.videoSrc));
 featuredThumb.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); featuredThumb.click(); }
 });
